@@ -1,0 +1,166 @@
+<div
+  class="page"
+  [class.dark]="dark()"
+  [class.list]="list()"
+  (keydown.escape)="emoji.set(false)"
+>
+  <main>
+    <aside>
+      <header>
+        <img src="fire.svg" width="32" alt="" /><strong>FireChat</strong
+        ><small>Demo</small>
+      </header>
+      <label
+        ><fc-icon name="search" /><input
+          type="search"
+          aria-label="Buscar chats"
+          placeholder="Buscar chats"
+          [value]="filter()"
+          (input)="filter.set($any($event.target).value)"
+      /></label>
+      <nav aria-label="Conversaciones">
+        @for(r of visible();track r.id){
+        <button
+          class="contact"
+          [class.active]="room()===r"
+          (click)="open(r.id)"
+          [attr.aria-current]="room()===r"
+        >
+          <span class="face" [class.online]="r.online||r.typing"
+            ><img [src]="r.avatar" alt=""
+          /></span>
+          <span class="details"
+            ><b>{{r.name}}</b
+            ><span
+              >{{r.typing?'Escribiendo…':r.messages.at(-1)?.text}}</span
+            ></span
+          >
+          <span class="meta"
+            >{{r.messages.at(-1)?.time}}@if(r.unread){<i>1</i>}</span
+          >
+        </button>
+        }@empty{
+        <p>Sin coincidencias</p>
+        }
+      </nav>
+      <button class="reset" (click)="resetDialog.showModal()">
+        <fc-icon name="reset" />Reiniciar demo
+      </button>
+    </aside>
+    <section>
+      <header>
+        <button
+          class="mobile"
+          aria-label="Ver chats"
+          (click)="list.set(true);emoji.set(false)"
+        >
+          <fc-icon name="back" />
+        </button>
+        <span class="face" [class.online]="room().online||room().typing"
+          ><img [src]="room().avatar" alt=""
+        /></span>
+        <div>
+          <b>{{room().name}}</b
+          ><span [class.live]="room().online||room().typing"
+            >{{room().typing?'Escribiendo…':room().online?'En línea':'Sin
+            conexión'}}</span
+          >
+        </div>
+        <button
+          class="theme"
+          aria-label="Cambiar tema"
+          [attr.aria-pressed]="dark()"
+          (click)="dark.set(!dark())"
+        >
+          <fc-icon [name]="dark()?'sun':'moon'" />
+        </button>
+        <button
+          class="mobile"
+          aria-label="Reiniciar demo"
+          (click)="resetDialog.showModal()"
+        >
+          <fc-icon name="reset" />
+        </button>
+      </header>
+      <article
+        #history
+        role="log"
+        aria-label="Mensajes"
+        (click)="emoji.set(false)"
+      >
+        <div class="thread">
+          <time>Hoy</time>
+          @for(m of room().messages;track m){
+          <div class="row" [class.mine]="m.mine">
+            @if(!m.mine){<img class="mini" [src]="room().avatar" alt="" />}
+            <div class="bubble">
+              @if(m.image){<button class="art" (click)="picture.showModal()">
+                <img
+                  src="sur.svg"
+                  alt="Ampliar ilustración del lago al atardecer"
+                /></button
+              >} <span>{{m.text}}</span
+              ><sub>{{m.time}}@if(m.mine){<fc-icon name="check" />}</sub>
+            </div>
+          </div>
+          } @if(room().typing){
+          <div class="typing">Escribiendo…</div>
+          }
+        </div>
+      </article>
+      <footer>
+        @if(emoji()){
+        <div class="picker">
+          @for(e of ['😊','😂','😍','🙌','💜','🔥','👍','✨'];track e){<button
+            (click)="add(e)"
+          >
+            {{e}}</button
+          >}
+        </div>
+        }
+        <form (submit)="$event.preventDefault();send()">
+          <button
+            type="button"
+            aria-label="Emojis"
+            [attr.aria-expanded]="emoji()"
+            (click)="emoji.set(!emoji())"
+          >
+            <fc-icon name="smile" />
+          </button>
+          <input
+            #editor
+            maxlength="500"
+            [value]="room().draft"
+            (input)="room().draft=editor.value"
+            placeholder="Escribí un mensaje…"
+            aria-label="Mensaje"
+            autocomplete="off"
+          />
+          <button
+            class="send"
+            aria-label="Enviar"
+            [disabled]="!room().draft.trim()"
+          >
+            <fc-icon name="send" />
+          </button>
+        </form>
+        <p>
+          Demo local · Respuestas simuladas · Los mensajes se borran al recargar
+        </p>
+      </footer>
+    </section>
+  </main>
+  <dialog #resetDialog>
+    <h2>¿Reiniciar la demo?</h2>
+    <p>Se borrarán tus mensajes y borradores de esta sesión.</p>
+    <form method="dialog">
+      <button>Cancelar</button
+      ><button class="send" (click)="reset()">Reiniciar</button>
+    </form>
+  </dialog>
+  <dialog #picture>
+    <button aria-label="Cerrar imagen" (click)="picture.close()">
+      <fc-icon name="close" /></button
+    ><img src="sur.svg" alt="Lago patagónico al atardecer" />
+  </dialog>
+</div>
