@@ -1,27 +1,33 @@
-# Firechat
+# FireChat
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 1.6.6.
+An interactive Spanish-language chat demo built with Angular 21, standalone components and signals. This branch rebuilds my 2018 Angular 5 project as an offline portfolio experience. The original Firebase implementation remains in Git history.
 
-## Development server
+![FireChat desktop view with a conversation about a Patagonia travel guide](docs/demo.webp)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Try it
 
-## Code scaffolding
+Use Node 24 and npm. Run `npm ci`, then `npm start` and open http://localhost:4200.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Send “Hola” to Luna, switch conversations while she types, then return to see her reply. Try searching for “Rios” without the accent, opening the landscape illustration, switching themes and resetting the session.
 
-## Build
+## How it works
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `-prod` flag for a production build.
+- Six fictional contacts share a local inbox. Each conversation has an independent draft and a timer that groups rapid messages into one scripted response.
+- On narrow screens, the back arrow opens the conversation list. The same data powers both layouts.
+- Messages live in memory and disappear on refresh. Reset also cancels pending replies. There is no authentication, persistence, analytics, Firebase SDK or connection to another user.
+- Keeping the demo independent of production data lets visitors explore it without an account. Real-time multi-user messaging would need a separate authenticated service, tested authorization rules and abuse controls.
 
-## Running unit tests
+## Verify and build
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+```sh
+npm ci
+npx playwright install chromium
+npm run build
+npm test
+```
 
-## Running end-to-end tests
+The browser suite serves the production output on loopback. It checks messaging, search, emoji insertion, theme switching, reset and external requests at desktop and mobile widths. Set CHROMIUM_PATH to use an existing Chromium executable. Static output lives in `dist/firechat/browser`.
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+## Credits
 
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+Avatars generated locally with [DiceBear Adventurer](https://www.dicebear.com/styles/adventurer/), based on artwork by [Lisa Wischofsky](https://www.instagram.com/lischi_art/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with custom seeds and backgrounds. Inter is distributed by Fontsource under the SIL Open Font License. The landscape is a custom SVG.
