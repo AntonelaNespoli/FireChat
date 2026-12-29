@@ -60,7 +60,7 @@ test("Independent sessions, live replies, refresh, private guide and sign-out", 
   await a.reload();
   await name(a, "Flaming").click();
   await expect(a.getByText(/Abrí FireChat/)).toBeVisible();
-  await name(a, "Cambiar idioma").click();
+  await name(a, "English").click();
   await expect(a.getByText(/Open FireChat/)).toBeVisible();
   a.on("dialog", (dialog) => dialog.accept());
   await name(a, "Sign out").click();
@@ -72,4 +72,25 @@ test("Independent sessions, live replies, refresh, private guide and sign-out", 
   await expect(b.locator("fc-composer input")).toBeVisible();
   if (process.env.SHOTS) await b.screenshot({ path: "/tmp/mobile.png" });
   expect(errors).toEqual([]);
+});
+
+test("Language choice is explicit and local connection errors are actionable", async (t) => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  await page.route("http://127.0.0.1:9099/**", (route) => route.abort());
+  await page.goto(url);
+  await expect(name(page, "Español")).toHaveAttribute("aria-pressed", "true");
+  await name(page, "English").click();
+  await name(page, "English").click();
+  await expect(name(page, "English")).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(name(page, "English")).toHaveAttribute("aria-pressed", "true");
+  await name(page, "Español").click();
+  await page.getByRole("textbox").fill("Luna");
+  await name(page, "Entrar al chat").click();
+  await expect(page.getByRole("alert")).toContainText("npm run emulators");
+  await expect(page.getByRole("textbox")).toHaveValue("Luna");
 });

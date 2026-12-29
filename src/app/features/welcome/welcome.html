@@ -33,7 +33,9 @@
       {{session.busy()?t().loading:t().enter}} <fc-icon name="arrow" />
     </button>
     @if(session.error()){
-    <p role="alert">{{t().offline}}</p>
+    <p role="alert">
+      {{session.error() === "offline" ? t().offline : t().error}}
+    </p>
     }
     <div class="notice">
       <fc-icon name="lock" [size]="18" /><span>{{t().notice}}</span>

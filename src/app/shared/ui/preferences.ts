@@ -10,9 +10,10 @@ import { Icon } from "./icon";
 })
 export class Preferences {
   ui = inject(Locale);
-  toggle() {
-    this.ui.lang.update((x) => (x === "es" ? "en" : "es"));
-  }
+  readonly languages = [
+    { code: "es", name: "Español" },
+    { code: "en", name: "English" },
+  ] as const;
   theme() {
     this.ui.dark.update((x) => !x);
   }

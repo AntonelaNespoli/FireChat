@@ -1,10 +1,17 @@
 <div class="tools">
-  <button [attr.aria-label]="ui.t().lang" (click)="toggle()">
-    <fc-icon name="globe" [size]="17" />{{ui.lang()==='es'?'ES':'EN'}}<fc-icon
-      name="down"
-      [size]="15"
-    />
-  </button>
+  <div class="languages" role="group" [attr.aria-label]="ui.t().lang">
+    @for (language of languages; track language.code) {
+    <button
+      type="button"
+      [attr.lang]="language.code"
+      [attr.aria-label]="language.name"
+      [attr.aria-pressed]="ui.lang() === language.code"
+      (click)="ui.lang.set(language.code)"
+    >
+      {{ language.code.toUpperCase() }}
+    </button>
+    }
+  </div>
   <button [attr.aria-label]="ui.t().theme" (click)="theme()">
     <fc-icon [name]="ui.dark()?'sun':'moon'" />
   </button>

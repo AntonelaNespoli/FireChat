@@ -224,9 +224,6 @@ footer p {
     padding: 0 8px;
     height: 36px;
   }
-  .tools button:first-child fc-icon:first-child {
-    display: none;
-  }
   article {
     padding-inline: 13px;
   }

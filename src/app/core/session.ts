@@ -1,3 +1,4 @@
+import { FirebaseError } from "firebase/app";
 import { Injectable, inject, signal } from "@angular/core";
 import { signInAnonymously, signOut } from "firebase/auth";
 import {
@@ -20,7 +21,19 @@ export class Session {
   private auth = this.firebase.auth;
   readonly current = signal<Profile | null>(null);
   readonly busy = signal(true);
-  readonly error = signal(false);
+  readonly error = signal<"offline" | "error" | null>(null);
+  private reportError(cause: unknown) {
+    const code = cause instanceof FirebaseError ? cause.code : "";
+    this.error.set(
+      [
+        "auth/network-request-failed",
+        "unavailable",
+        "deadline-exceeded",
+      ].includes(code)
+        ? "offline"
+        : "error",
+    );
+  }
   constructor() {
     void this.restore();
   }
@@ -40,8 +53,8 @@ export class Session {
             avatarId: result.get("avatarId"),
           });
       }
-    } catch {
-      this.error.set(true);
+    } catch (cause) {
+      this.reportError(cause);
     } finally {
       this.busy.set(false);
     }
@@ -49,7 +62,7 @@ export class Session {
   async enter(username: string, avatarId: number) {
     if (this.busy()) return;
     this.busy.set(true);
-    this.error.set(false);
+    this.error.set(null);
     try {
       const { uid } =
         this.auth.currentUser ?? (await signInAnonymously(this.auth)).user;
@@ -65,8 +78,8 @@ export class Session {
       }
       await setDoc(ref, { username, avatarId, createdAt: serverTimestamp() });
       this.current.set({ uid, username, avatarId });
-    } catch {
-      this.error.set(true);
+    } catch (cause) {
+      this.reportError(cause);
     } finally {
       this.busy.set(false);
     }
@@ -78,13 +91,13 @@ export class Session {
       await updateDoc(this.profile(user.uid), { avatarId });
       if (this.current()?.uid === user.uid)
         this.current.set({ ...user, avatarId });
-    } catch {
-      this.error.set(true);
+    } catch (cause) {
+      this.reportError(cause);
     }
   }
   async leave() {
     await signOut(this.auth);
     this.current.set(null);
-    this.error.set(false);
+    this.error.set(null);
   }
 }
