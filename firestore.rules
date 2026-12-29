@@ -28,14 +28,31 @@ service cloud.firestore {
      && request.resource.data.createdAt == request.time;
    }
   }
-  match /messages/{id} {
-   allow list: if guest() && bounded();
-   allow create: if guest() && request.resource.data.keys().hasOnly(['senderId','text','createdAt'])
+  function validMessage(){
+   return request.resource.data.keys().hasOnly(['senderId','text','createdAt'])
     && request.resource.data.senderId == request.auth.uid
     && exists(/databases/$(database)/documents/users/$(request.auth.uid))
     && request.resource.data.createdAt == request.time
     && request.resource.data.text is string && request.resource.data.text.size() <= 500
     && request.resource.data.text.matches('(?s).*\\S.*');
+  }
+  match /messages/{id} {
+   allow list: if guest() && bounded();
+   allow create: if guest() && validMessage();
+  }
+  function roomData(id){
+   return get(/databases/$(database)/documents/rooms/$(id)).data;
+  }
+  match /roomSecrets/{id} {
+   allow get: if guest() && roomData(id).owner == request.auth.uid && request.auth.uid in roomData(id).members;
+  }
+  match /rooms/{id} {
+   allow read: if guest() && request.auth.uid in resource.data.members;
+   match /messages/{mid} {
+    function member(){return guest() && request.auth.uid in roomData(id).members;}
+    allow list: if member() && bounded();
+    allow create: if member() && validMessage();
+   }
   }
  }
 }

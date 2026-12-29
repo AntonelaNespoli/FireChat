@@ -5,7 +5,7 @@
     "start": "ng serve",
     "build": "ng build",
     "test": "node --test --test-concurrency=1 tests/*.mjs",
-    "emulators": "npx --yes firebase-tools@13.35.1 emulators:start --only auth,firestore --project demo-firechat"
+    "emulators": "npx --yes firebase-tools@13.35.1 emulators:start --only auth,firestore,functions --project demo-firechat"
   },
   "dependencies": {
     "@angular/common": "^21.2.0",
