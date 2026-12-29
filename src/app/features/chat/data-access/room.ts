@@ -13,7 +13,6 @@ import {
   documentId,
   onSnapshot,
   doc,
-  getDoc,
   getDocsFromServer,
   serverTimestamp,
   startAfter,
@@ -48,7 +47,8 @@ export class Room {
   );
   private oldest?: QueryDocumentSnapshot;
   private profiles = signal(new Map<string, Profile>());
-  private requested = new Set<string>();
+  private destroy = inject(DestroyRef);
+  private subscriptions = new Map<string, () => void>();
   private documents = signal(new Map<string, ReturnType<typeof unpack>>());
   private queue = Promise.resolve();
   failed = signal(false);
@@ -121,18 +121,25 @@ export class Room {
       },
       () => this.failed.set(true),
     );
-    inject(DestroyRef).onDestroy(stop);
+    this.destroy.onDestroy(() => {
+      stop();
+      for (const unsubscribe of this.subscriptions.values()) unsubscribe();
+    });
   }
   private merge(batch: QueryDocumentSnapshot[]) {
     const next = new Map(this.documents());
     for (const d of batch) {
       next.set(d.id, unpack(d));
       const uid = d.get("senderId");
-      if (this.requested.has(uid) || uid === this.session.current()?.uid)
+      if (
+        this.destroy.destroyed ||
+        this.subscriptions.has(uid) ||
+        uid === this.session.current()?.uid
+      )
         continue;
-      this.requested.add(uid);
-      getDoc(doc(this.db, "users", uid))
-        .then((p) => {
+      const unsubscribe = onSnapshot(
+        doc(this.db, "users", uid),
+        (p) => {
           if (p.exists())
             this.profiles.update((old) =>
               new Map(old).set(uid, {
@@ -141,8 +148,13 @@ export class Room {
                 avatarId: p.get("avatarId"),
               }),
             );
-        })
-        .catch(() => this.requested.delete(uid));
+        },
+        () => {
+          this.subscriptions.delete(uid);
+          this.failed.set(true);
+        },
+      );
+      this.subscriptions.set(uid, unsubscribe);
     }
     this.documents.set(next);
   }
