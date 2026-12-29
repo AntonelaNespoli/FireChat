@@ -1,0 +1,20 @@
+time {
+  margin: 0 auto;
+  color: var(--soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+article time {
+  align-self: center;
+}
+.older,
+.newer {
+  font-size: 13px;
+  color: var(--accent);
+  margin-inline: auto;
+}
+.newer {
+  padding: 10px;
+  background: var(--sel);
+  border-radius: 16px;
+}

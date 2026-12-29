@@ -1,0 +1,43 @@
+.choices {
+  padding: 20px 5% 24px;
+  font-size: 14px;
+}
+.choices div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 13px;
+}
+.choices button {
+  padding: 14px;
+  color: var(--accent);
+  font-weight: 550;
+  font-size: 13px;
+  border: 1px solid #9274f343;
+  background: var(--tint);
+  border-radius: 14px;
+  gap: 9px;
+}
+.choices fc-icon:last-child {
+  margin-left: auto;
+}
+.choices button {
+  justify-content: start;
+  text-align: left;
+}
+@media (max-width: 760px) {
+  .choices div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .choices button {
+    padding: 11px 13px;
+  }
+  .choices {
+    padding: 15px 16px 23px;
+  }
+  .choices {
+    max-height: 40dvh;
+    overflow: auto;
+  }
+}

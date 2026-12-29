@@ -1,0 +1,30 @@
+.field,
+.picker {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  background: var(--tint);
+  border-radius: 16px;
+  gap: 10px;
+}
+.field button,
+.picker button {
+  padding: 10px;
+  border-radius: 13px;
+}
+.send {
+  background: #6d4cdd;
+  color: white;
+}
+.picker {
+  position: absolute;
+  bottom: 95%;
+  background: var(--paper);
+  box-shadow: 0 5px 20px #0002;
+  font-size: 20px;
+  flex-wrap: wrap;
+  gap: 0;
+}
+footer {
+  position: relative;
+}

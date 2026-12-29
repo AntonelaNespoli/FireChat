@@ -1,0 +1,33 @@
+<aside>
+  <header>
+    <strong><img width="32" src="fire.svg" alt="" />FireChat</strong
+    ><small>Local</small>
+  </header>
+  <h4>{{t().chats}}</h4>
+  <button class="item" [class.active]="!bot()" (click)="select.emit(false)">
+    <i><fc-icon name="hash" [size]="25" /></i
+    ><span
+      ><b>{{t().general}}</b><span class="caption">{{t().shared}}</span></span
+    >
+    @if(unread()){<em>{{unread()}}</em>}
+  </button>
+  <button class="item" [class.active]="bot()" (click)="select.emit(true)">
+    <i class="bot"><img src="flaming.svg" width="42" alt="" /></i
+    ><span><b>Flaming</b><span class="caption">{{t().guide}}</span></span>
+  </button>
+  <div class="land"></div>
+  @if(session.current();as user){
+  <div class="item profile">
+    <button (click)="next(user.avatarId)">
+      <fc-avatar [id]="user.avatarId" /><span
+        ><b>{{user.username}}</b><span class="caption">{{t().edit}}</span></span
+      >
+    </button>
+    <button [attr.aria-label]="t().leave" (click)="leave()">
+      <fc-icon name="out" />
+    </button>
+  </div>
+  @if(session.error()){
+  <p role="alert">{{t().error}}</p>
+  } }
+</aside>

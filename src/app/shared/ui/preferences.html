@@ -1,0 +1,11 @@
+<div class="tools">
+  <button [attr.aria-label]="ui.t().lang" (click)="toggle()">
+    <fc-icon name="globe" [size]="17" />{{ui.lang()==='es'?'ES':'EN'}}<fc-icon
+      name="down"
+      [size]="15"
+    />
+  </button>
+  <button [attr.aria-label]="ui.t().theme" (click)="theme()">
+    <fc-icon [name]="ui.dark()?'sun':'moon'" />
+  </button>
+</div>

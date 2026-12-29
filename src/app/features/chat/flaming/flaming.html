@@ -1,0 +1,27 @@
+<article #box role="log" aria-label="Flaming">
+  <div class="intro">
+    <img src="flaming.svg" width="108" alt="" />
+    <h3>Flaming</h3>
+    <p>{{t().guide}}</p>
+  </div>
+  <fc-bubble [bot]="true">{{words().start[1]}}</fc-bubble>
+  @for(entry of guide.entries();track entry.id){
+  <fc-bubble [mine]="true">{{words()[entry.topic][0]}}</fc-bubble>
+  <fc-bubble [bot]="true">{{words()[entry.topic][1]}}</fc-bubble>
+  }
+</article>
+<footer class="choices">
+  <b>{{t().ask}}</b> @if(guide.failed()){
+  <p role="alert">{{t().error}}</p>
+  }
+  <div>
+    @for(topic of options();track topic){
+    <button [disabled]="guide.busy()" (click)="guide.choose(topic)">
+      <fc-icon
+        [name]="topic==='tech'?'code':topic==='start'?'refresh':topic==='privacy'?'lock':'chat'"
+        [size]="18"
+      />{{words()[topic][0]}}<fc-icon name="right" [size]="16" />
+    </button>
+    }
+  </div>
+</footer>

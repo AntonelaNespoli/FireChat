@@ -1,0 +1,42 @@
+<main class="welcome">
+  <header>
+    <strong><img width="32" src="fire.svg" alt="" />FireChat</strong
+    ><fc-preferences />
+  </header>
+  <div class="hero">
+    <h1>{{t().title}}</h1>
+    <p>{{t().subtitle}}</p>
+    <div class="mascot">
+      <span>✦</span><img src="flaming.svg" alt="Flaming" width="191" /><span
+        >✧</span
+      >
+    </div>
+  </div>
+  <form class="form" (submit)="$event.preventDefault();submit()">
+    <h2>{{t().welcome}}</h2>
+    <p>{{t().choose}}</p>
+    <button type="button" class="change" (click)="next()">
+      <span class="avatar"
+        ><fc-avatar [id]="avatar()" [size]="94" /><em
+          ><fc-icon name="refresh" [size]="17" /></em></span
+      >{{t().change}}
+    </button>
+    <b>{{t().alias}}</b
+    ><label
+      ><fc-icon name="user" /><input
+        [attr.aria-label]="t().alias"
+        [formControl]="alias"
+        maxlength="24"
+        autocomplete="off"
+    /></label>
+    <button class="primary" [disabled]="session.busy()||alias.invalid">
+      {{session.busy()?t().loading:t().enter}} <fc-icon name="arrow" />
+    </button>
+    @if(session.error()){
+    <p role="alert">{{t().offline}}</p>
+    }
+    <div class="notice">
+      <fc-icon name="lock" [size]="18" /><span>{{t().notice}}</span>
+    </div>
+  </form>
+</main>

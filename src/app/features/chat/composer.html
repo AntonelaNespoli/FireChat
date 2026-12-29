@@ -1,0 +1,45 @@
+<footer (keydown.escape)="picker.set(false)">
+  @if(picker()){
+  <div class="picker">
+    @for(e of ['😊','😂','😍','🙌','💜','🔥','👍','✨'];track e){<button
+      (click)="add(e);editor.focus()"
+    >
+      {{e}}</button
+    >}
+  </div>
+  }
+  <form
+    (submit)="$event.preventDefault();submit();editor.focus()"
+    class="field"
+  >
+    <button
+      type="button"
+      aria-label="Emojis"
+      [disabled]="pending()"
+      (click)="picker.set(!picker())"
+    >
+      <fc-icon name="smile" [size]="22" />
+    </button>
+    <input
+      #editor
+      [formControl]="draft"
+      maxlength="500"
+      [readOnly]="pending()"
+      [placeholder]="t().placeholder"
+      [attr.aria-label]="t().placeholder"
+      autocomplete="off"
+    />
+    <button
+      class="send"
+      [disabled]="pending()||!draft.value.trim()||room.loading()||room.failed()"
+      [attr.aria-label]="t().send"
+    >
+      <fc-icon name="send" />
+    </button>
+  </form>
+  @if(failed()){
+  <p role="alert">{{t().error}}</p>
+  }@else{
+  <p>{{pending()?t().pending:t().history}}</p>
+  }
+</footer>

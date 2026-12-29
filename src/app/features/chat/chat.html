@@ -1,0 +1,25 @@
+<main [class.menu]="menu()">
+  <fc-sidebar [bot]="bot()" [unread]="room.unread()" (select)="show($event)" />
+  <section>
+    <header>
+      <button
+        class="back"
+        (click)="show(bot(),true)"
+        [attr.aria-label]="t().back"
+      >
+        <fc-icon name="back" />
+      </button>
+      @if(bot()){<i class="bot"><img src="flaming.svg" width="40" alt="" /></i
+      >}@else{<i><fc-icon name="hash" [size]="25" /></i>}
+      <div>
+        <b>{{bot()?'Flaming':t().general}}</b>
+        <p>{{bot()?t().guide:t().shared}}</p>
+      </div>
+      <fc-preferences />
+    </header>
+    <div class="conversation" [hidden]="bot()">
+      <fc-messages /><fc-composer />
+    </div>
+    @if(bot()){<fc-flaming />}
+  </section>
+</main>

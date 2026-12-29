@@ -1,0 +1,17 @@
+.tools {
+  gap: 9px;
+}
+.tools button {
+  background: var(--tint);
+  font-size: 13px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--soft);
+  padding: 0 11px;
+  gap: 7px;
+}
+@media (max-width: 760px) {
+  .tools {
+    gap: 4px;
+  }
+}

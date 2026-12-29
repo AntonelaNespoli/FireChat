@@ -1,0 +1,40 @@
+<article
+  #box
+  (scroll)="scroll(box)"
+  [attr.aria-label]="t().general"
+  tabindex="0"
+>
+  @if(room.failed()){
+  <p role="alert">{{t().error}}</p>
+  } @else if(room.loading()){
+  <p>{{t().loading}}</p>
+  } @else if(!room.messages().length){
+  <div class="intro">
+    <img src="flaming.svg" width="90" alt="" />
+    <p>{{t().empty}}</p>
+  </div>
+  } @if(room.more()){<button
+    class="older"
+    [disabled]="room.paging()"
+    (click)="load(box)"
+  >
+    {{t().more}}</button
+  >} @for(m of room.messages();track m.id;let i=$index){
+  @if(i===0||date(m.date)!==date(room.messages()[i-1].date)){<time>{{date(m.date)}}</time>}
+  <fc-bubble
+    [mine]="m.mine"
+    [avatar]="m.author?.avatarId??0"
+    [name]="m.author?.username??t().unknown"
+  >
+    {{m.text}}<sub
+      >{{time(m.date)}}@if(m.mine){<span
+        [attr.aria-label]="m.pending?t().pending:t().saved"
+        >{{m.pending?'…':'✓'}}</span
+      >}</sub
+    >
+  </fc-bubble>
+  }
+</article>
+@if(newer()||room.unread()){<button class="newer" (click)="bottom(box)">
+  {{t().new}} <fc-icon name="down" /></button
+>}

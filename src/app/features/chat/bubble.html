@@ -1,0 +1,13 @@
+<div class="row" [class.mine]="mine()">
+  @if(!mine()){ @if(bot()){<i class="bot"
+    ><img src="flaming.svg" width="34" alt="Flaming" /></i
+  >} @else{<fc-avatar [id]="avatar()" [size]="34" />} }
+  <div class="bubble">
+    @if(!mine()&&!bot()){<b
+      class="who"
+      [class.c1]="avatar()%3===1"
+      [class.c3]="avatar()%3===2"
+      >{{name()}}</b
+    >}<ng-content />
+  </div>
+</div>

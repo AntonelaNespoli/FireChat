@@ -1,0 +1,75 @@
+import { test } from "node:test";
+import { chromium, expect } from "@playwright/test";
+const url = process.env.CHAT_URL || "http://localhost:4200";
+const name = (p, label) => p.getByRole("button", { name: label });
+async function enter(p, alias) {
+  await p.goto(url);
+  await p.getByRole("textbox").fill(alias);
+  await name(p, "Entrar al chat").click();
+  await p.locator("fc-composer input").waitFor();
+}
+test("Independent sessions, live replies, refresh, private guide and sign-out", async (t) => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  t.after(() => browser.close());
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 860 },
+  });
+  const a = await ctx.newPage(),
+    b = await ctx.newPage();
+  const errors = [];
+  for (const p of [a, b]) {
+    p.setDefaultTimeout(8000);
+    p.on("pageerror", (err) => errors.push(err.message));
+    p.on("request", (r) => {
+      if (
+        /^https?:/.test(r.url()) &&
+        !["127.0.0.1", "localhost"].includes(new URL(r.url()).hostname)
+      )
+        errors.push(new URL(r.url()).hostname);
+    });
+  }
+  if (process.env.SHOTS) {
+    await a.goto(url);
+    await a.waitForTimeout(500);
+    await a.screenshot({ path: "/tmp/welcome.png" });
+  }
+  await enter(a, "Luna");
+  await enter(b, "Vera");
+  const id = Date.now();
+  for (const [from, to, msg] of [
+    [a, b, "Hola " + id],
+    [b, a, "¡Buen día! " + id],
+  ]) {
+    const input = from.locator("fc-composer input");
+    await input.fill(msg);
+    await input.press("Enter");
+    await expect(to.locator(".row:not(.mine)").getByText(msg)).toHaveCount(1);
+  }
+  await a.reload();
+  await expect(a.locator(".mine").getByText("Hola " + id)).toHaveCount(1);
+  if (process.env.SHOTS) await a.screenshot({ path: "/tmp/general.png" });
+  await name(a, "Flaming").click();
+  await name(a, "¿Cómo funciona esto?").click();
+  await expect(a.getByText(/Abrí FireChat/)).toBeVisible();
+  if (process.env.SHOTS) await a.screenshot({ path: "/tmp/bot.png" });
+  await name(b, "Flaming").click();
+  await expect(name(b, "¿Cómo funciona esto?")).toBeEnabled();
+  await expect(b.getByText(/Abrí FireChat/)).toHaveCount(0);
+  await a.reload();
+  await name(a, "Flaming").click();
+  await expect(a.getByText(/Abrí FireChat/)).toBeVisible();
+  await name(a, "Cambiar idioma").click();
+  await expect(a.getByText(/Open FireChat/)).toBeVisible();
+  a.on("dialog", (dialog) => dialog.accept());
+  await name(a, "Sign out").click();
+  await expect(name(a, "Enter chat")).toBeVisible();
+  await expect(name(b, "Flaming")).toBeVisible();
+  await b.setViewportSize({ width: 375, height: 812 });
+  await name(b, "Volver").click();
+  await name(b, "Sala general").click();
+  await expect(b.locator("fc-composer input")).toBeVisible();
+  if (process.env.SHOTS) await b.screenshot({ path: "/tmp/mobile.png" });
+  expect(errors).toEqual([]);
+});

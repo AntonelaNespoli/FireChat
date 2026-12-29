@@ -1,0 +1,58 @@
+.row {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+.row i {
+  width: 37px;
+  height: 37px;
+}
+.row i svg {
+  width: 34px;
+}
+.bubble {
+  background: var(--paper);
+  padding: 13px 17px;
+  border-radius: 17px 17px 17px 4px;
+  line-height: 1.5;
+  max-width: 72%;
+  box-shadow: 0 2px 6px #37246509;
+  overflow: hidden;
+}
+.mine {
+  justify-content: end;
+}
+.mine .bubble {
+  border-radius: 17px 17px 4px 17px;
+}
+.who {
+  display: block;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.c1 {
+  color: #148069;
+}
+.c3 {
+  color: #bc5c2d;
+}
+:host-context(.dark) .c1 {
+  color: #60e5c6;
+}
+:host-context(.dark) .c3 {
+  color: #ffb792;
+}
+.bubble {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .bubble {
+    font-size: 14px;
+    max-width: 82%;
+    padding: 10px 13px;
+  }
+  .row {
+    gap: 6px;
+  }
+}
