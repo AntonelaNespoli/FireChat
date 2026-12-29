@@ -67,7 +67,7 @@ export class MessageList {
     if (el.scrollTop < 12 && this.room.more()) void this.load(el);
   }
   async load(el: HTMLElement) {
-    const first = el.querySelector<HTMLElement>("fc-bubble");
+    const first = el.querySelector<HTMLElement>("fc-bubble, .event");
     if (!first || this.anchor !== undefined) return;
     this.anchor = first.getBoundingClientRect().top;
     await this.room.earlier();

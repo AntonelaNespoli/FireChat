@@ -1,6 +1,7 @@
 import {
   inject,
   Injectable,
+  InjectionToken,
   signal,
   DestroyRef,
   computed,
@@ -22,6 +23,7 @@ import {
 import { LocalFirebase } from "../../../core/firebase";
 import { Session, Profile } from "../../../core/session";
 
+export const ROOM_ID = new InjectionToken<string>("private room id");
 const pageSize = 30;
 // Keep Firestore snapshots out of the view model.
 function unpack(s: QueryDocumentSnapshot) {
@@ -29,7 +31,8 @@ function unpack(s: QueryDocumentSnapshot) {
   return {
     id: s.id,
     senderId: String(d.senderId),
-    text: String(d.text),
+    event: d.event as "join" | "leave" | undefined,
+    text: String(d.text ?? ""),
     date: d.createdAt.toDate() as Date,
     pending: s.metadata.hasPendingWrites,
   };
@@ -38,7 +41,11 @@ function unpack(s: QueryDocumentSnapshot) {
 export class Room {
   private db = inject(LocalFirebase).db;
   private session = inject(Session);
-  private ref = collection(this.db, "messages");
+  readonly id = inject(ROOM_ID, { optional: true });
+  private ref = collection(
+    this.db,
+    this.id ? "rooms/" + this.id + "/messages" : "messages",
+  );
   private latest = query(
     this.ref,
     orderBy("createdAt", "desc"),
@@ -63,9 +70,7 @@ export class Room {
         const mine = data.senderId === this.session.current()?.uid;
         return {
           ...data,
-          author: mine
-            ? this.session.current()
-            : this.profiles().get(data.senderId),
+          author: this.profile(data.senderId),
           mine,
         };
       })
@@ -130,33 +135,40 @@ export class Room {
     const next = new Map(this.documents());
     for (const d of batch) {
       next.set(d.id, unpack(d));
-      const uid = d.get("senderId");
-      if (
-        this.destroy.destroyed ||
-        this.subscriptions.has(uid) ||
-        uid === this.session.current()?.uid
-      )
-        continue;
-      const unsubscribe = onSnapshot(
-        doc(this.db, "users", uid),
-        (p) => {
-          if (p.exists())
-            this.profiles.update((old) =>
-              new Map(old).set(uid, {
-                uid,
-                username: p.get("username"),
-                avatarId: p.get("avatarId"),
-              }),
-            );
-        },
-        () => {
-          this.subscriptions.delete(uid);
-          this.failed.set(true);
-        },
-      );
-      this.subscriptions.set(uid, unsubscribe);
+      this.watchProfile(d.get("senderId"));
     }
     this.documents.set(next);
+  }
+  profile(uid: string) {
+    return uid === this.session.current()?.uid
+      ? this.session.current()
+      : this.profiles().get(uid);
+  }
+  watchProfile(uid: string) {
+    if (
+      this.destroy.destroyed ||
+      this.subscriptions.has(uid) ||
+      uid === this.session.current()?.uid
+    )
+      return;
+    const unsubscribe = onSnapshot(
+      doc(this.db, "users", uid),
+      (p) => {
+        if (p.exists())
+          this.profiles.update((old) =>
+            new Map(old).set(uid, {
+              uid,
+              username: p.get("username"),
+              avatarId: p.get("avatarId"),
+            }),
+          );
+      },
+      () => {
+        this.subscriptions.delete(uid);
+        this.failed.set(true);
+      },
+    );
+    this.subscriptions.set(uid, unsubscribe);
   }
   async earlier() {
     if (!this.oldest || !this.more() || this.paging()) return;

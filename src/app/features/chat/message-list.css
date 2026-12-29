@@ -18,3 +18,9 @@ article time {
   background: var(--sel);
   border-radius: 16px;
 }
+.event {
+  text-align: center;
+  margin: 4px auto;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}

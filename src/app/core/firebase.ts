@@ -1,3 +1,4 @@
+import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
 import { Injectable } from "@angular/core";
 import { initializeApp } from "firebase/app";
 import {
@@ -17,8 +18,10 @@ export class LocalFirebase {
   readonly auth = initializeAuth(this.app, {
     persistence: browserSessionPersistence,
   });
+  readonly functions = getFunctions(this.app);
   readonly db = getFirestore(this.app);
   constructor() {
+    connectFunctionsEmulator(this.functions, "127.0.0.1", 5001);
     connectAuthEmulator(this.auth, "http://127.0.0.1:9099", {
       disableWarnings: true,
     });

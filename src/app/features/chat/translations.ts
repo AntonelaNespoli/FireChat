@@ -1,4 +1,7 @@
 export const es = {
+  privateRooms: "Salas privadas",
+  joined: "se unió a la sala",
+  left: "abandonó la sala",
   chats: "Conversaciones",
   general: "Sala general",
   shared: "Chat compartido",
@@ -25,6 +28,9 @@ export const es = {
   unknown: "Participante",
 };
 export const en: typeof es = {
+  privateRooms: "Private rooms",
+  joined: "joined the room",
+  left: "left the room",
   chats: "Conversations",
   general: "General room",
   shared: "Shared chat",
