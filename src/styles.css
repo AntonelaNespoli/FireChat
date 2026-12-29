@@ -35,6 +35,7 @@ button:focus-visible,
 body {
   margin: 0;
   --bg: #ebeaf6;
+  --danger: #aa2543;
   --paper: white;
   --ink: #232137;
   --soft: #706e85;
@@ -51,6 +52,7 @@ body {
 }
 .dark {
   --bg: #12111d;
+  --danger: #ffa9b0;
   --paper: #232231;
   --ink: #f8f7ff;
   --soft: #b7b5ce;

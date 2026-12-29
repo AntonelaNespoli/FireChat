@@ -47,6 +47,7 @@ export class PrivateChat {
   code = signal("");
   copyState = signal<"copy" | "copied" | "manual">("copy");
   error = signal(false);
+  codeError = signal(false);
   constructor() {
     const db = inject(LocalFirebase).db;
     if (this.owner()) {
@@ -54,7 +55,7 @@ export class PrivateChat {
         doc(db, "roomSecrets", this.feed.id!),
         (snap) =>
           this.code.set(snap.get("code")?.match(/.{4}/g)?.join("-") ?? ""),
-        () => this.error.set(true),
+        () => this.codeError.set(true),
       );
       inject(DestroyRef).onDestroy(stop);
     }

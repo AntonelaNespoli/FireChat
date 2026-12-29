@@ -116,7 +116,7 @@ li small {
   font-size: 13px;
 }
 .danger {
-  color: light-dark(#aa2543, #ffa9b0);
+  color: var(--danger);
 }
 .action {
   background: var(--tint);

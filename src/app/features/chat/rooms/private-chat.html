@@ -30,19 +30,28 @@
 <div class="alone">
   {{t().last}} @if(owner()){<button (click)="open('inviteTitle')">
     {{t().invite}}</button
-  >}@else{ {{t().life}}}
+  >}@else{ {{t().lastWarning}}}
 </div>
 }
 <fc-composer />
 <ng-template #ticket>
+  @if(codeError()){
+  <p role="alert">{{t().error}}</p>
+  } @else {
   <div class="ticket">
     <div>{{t().code}}<code>{{code()}}</code></div>
-    <button class="primary" [disabled]="!code()" (click)="copy()">
+    <button
+      class="primary"
+      aria-live="polite"
+      [disabled]="!code()"
+      (click)="copy()"
+    >
       {{t()[copyState()]}}
     </button>
   </div>
   <p>{{t().instructions}}</p>
   <p>{{t().privateCode}}</p>
+  }
 </ng-template>
 <dialog #modal aria-labelledby="room-title">
   <div class="top">

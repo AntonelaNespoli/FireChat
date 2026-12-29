@@ -1,8 +1,9 @@
 import { PrivateRooms } from "./data-access/private-rooms";
 import { PrivateChat } from "./rooms/private-chat";
 import { roomLabels } from "./rooms/labels";
-import { effect } from "@angular/core";
+
 import {
+  effect,
   ChangeDetectionStrategy,
   Component,
   inject,

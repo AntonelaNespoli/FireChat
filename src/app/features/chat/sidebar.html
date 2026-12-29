@@ -43,7 +43,10 @@
         ><b>{{user.username}}</b><span class="caption">{{t().edit}}</span></span
       >
     </button>
-    <button [attr.aria-label]="t().leave" (click)="logout.showModal()">
+    <button
+      [attr.aria-label]="t().leave"
+      (click)="rooms.failed.set(false); logout.showModal()"
+    >
       <fc-icon name="out" />
     </button>
   </div>
@@ -54,6 +57,7 @@
 
 <dialog
   #logout
+  (cancel)="rooms.busy() && $event.preventDefault()"
   aria-labelledby="logout-title"
   aria-describedby="logout-description"
 >
