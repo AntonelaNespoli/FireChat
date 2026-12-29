@@ -75,3 +75,43 @@ h4 {
     width: 100%;
   }
 }
+dialog {
+  width: min(400px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 16px 64px #10102040;
+}
+dialog::backdrop {
+  background: #090818aa;
+  backdrop-filter: blur(4px);
+}
+dialog h2 {
+  margin: 8px 0;
+  font-size: 21px;
+}
+dialog p {
+  line-height: 1.55;
+  color: var(--soft);
+  font-size: 15px;
+  margin: 0 0 24px;
+}
+dialog form {
+  display: flex;
+  gap: 12px;
+}
+dialog button {
+  flex: 1;
+  border-radius: 12px;
+  padding: 13px 6px;
+  background: var(--tint);
+  font-weight: 600;
+  font-size: 14px;
+}
+dialog .accept {
+  background: #6546d6;
+  color: white;
+}

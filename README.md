@@ -96,8 +96,8 @@ Esperá a que termine la exportación antes de cerrar la terminal. No compartas 
 - La raíz elige bienvenida o chat según la sesión. Las dos vistas comparten una sola URL.
 - El núcleo configura Auth y Firestore exclusivamente para el proyecto local demo-firechat, la sesión por pestaña y las preferencias de idioma y tema.
 - La interfaz compartida contiene avatares, iconos y controles de preferencias. Las funcionalidades agrupan sus componentes standalone, estilos y textos tipados.
-- La sala combina una escucha de 30 mensajes y consultas paginadas por fecha e ID. Los perfiles se consultan por UID y se guardan en memoria durante la sesión.
-- Flaming ofrece respuestas predefinidas. Cada elección identifica una pregunta y su respuesta en ambos idiomas. La vista recupera las 30 últimas elecciones privadas.
+- La sala combina una escucha de 30 mensajes y consultas paginadas por fecha e ID. La sala escucha cada perfil remoto por UID con onSnapshot. Al cambiar un avatar, se actualizan también los mensajes anteriores. Las escuchas se cancelan al destruir la sala.
+- Flaming ofrece respuestas predefinidas. Cada elección identifica una pregunta y su respuesta en ambos idiomas. La guía muestra dos opciones a la vez y reemplaza la elegida. Cada tema se guarda una vez por sesión. La vista omite repeticiones de las últimas 30 elecciones privadas de versiones anteriores.
 - Las reglas locales permiten un perfil propio, mensajes de autoría propia e interacciones privadas. No hay límites de frecuencia ni control de admisión para una exposición pública. No desplegar esta configuración.
 
 ## Verificación

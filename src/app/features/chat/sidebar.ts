@@ -25,7 +25,4 @@ export class Sidebar {
   next(id: number) {
     void this.session.changeAvatar((id + 1) % avatarCount);
   }
-  leave() {
-    if (confirm(this.t().confirm)) void this.session.leave();
-  }
 }

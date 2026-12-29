@@ -4,6 +4,8 @@ export const es = {
   shared: "Chat compartido",
   guide: "Guía interactiva",
   edit: "Editar avatar",
+  done: "¡Completaste la guía! Subí para repasar las respuestas.",
+  cancel: "Cancelar",
   leave: "Cerrar sesión",
   confirm:
     "Al salir perdés el acceso a esta identidad y a tu historial de Flaming. ¿Querés continuar?",
@@ -28,6 +30,8 @@ export const en: typeof es = {
   shared: "Shared chat",
   guide: "Interactive guide",
   edit: "Edit avatar",
+  done: "Guide complete! Scroll up to revisit the answers.",
+  cancel: "Cancel",
   leave: "Sign out",
   confirm:
     "Signing out ends access to this identity and your Flaming history. Continue?",

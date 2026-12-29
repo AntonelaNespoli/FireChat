@@ -47,6 +47,16 @@ test("Independent sessions, live replies, refresh, private guide and sign-out", 
     await input.press("Enter");
     await expect(to.locator(".row:not(.mine)").getByText(msg)).toHaveCount(1);
   }
+  const remote = b
+    .locator("fc-bubble")
+    .filter({ hasText: "Hola " + id })
+    .locator("fc-avatar img");
+  const local = a.locator(".profile img");
+  const before = await local.getAttribute("src");
+  await expect(remote).toHaveAttribute("src", before);
+  await name(a, /Editar avatar/).click();
+  await expect(local).not.toHaveAttribute("src", before);
+  await expect(remote).toHaveAttribute("src", await local.getAttribute("src"));
   await a.reload();
   await expect(a.locator(".mine").getByText("Hola " + id)).toHaveCount(1);
   if (process.env.SHOTS) await a.screenshot({ path: "/tmp/general.png" });
@@ -62,8 +72,29 @@ test("Independent sessions, live replies, refresh, private guide and sign-out", 
   await expect(a.getByText(/Abrí FireChat/)).toBeVisible();
   await name(a, "English").click();
   await expect(a.getByText(/Open FireChat/)).toBeVisible();
-  a.on("dialog", (dialog) => dialog.accept());
+  await expect(name(a, "How does this work?")).toHaveCount(0);
+  const choices = a.locator(".choices button");
+  await expect(choices.first()).toHaveText("Who are you?");
+  for (let i = 5; i > 0; i--) {
+    const button = choices.first();
+    await expect(button).toBeEnabled();
+    const question = await button.innerText();
+    await button.click();
+    await expect(choices.filter({ hasText: question })).toHaveCount(0);
+  }
+  await expect(a.getByText(/Guide complete/)).toBeVisible();
+  await expect(a.locator("fc-flaming .mine")).toHaveCount(6);
+  await expect(a.getByText(/onSnapshot/)).toBeVisible();
   await name(a, "Sign out").click();
+  const modal = a.getByRole("dialog");
+  await expect(modal).toBeVisible();
+  await a.keyboard.press("Escape");
+  await expect(modal).toBeHidden();
+  await name(a, "Sign out").click();
+  await name(modal, "Cancel").click();
+  await expect(modal).toBeHidden();
+  await name(a, "Sign out").click();
+  await name(modal, "Sign out").click();
   await expect(name(a, "Enter chat")).toBeVisible();
   await expect(name(b, "Flaming")).toBeVisible();
   await b.setViewportSize({ width: 375, height: 812 });

@@ -23,7 +23,7 @@
         ><b>{{user.username}}</b><span class="caption">{{t().edit}}</span></span
       >
     </button>
-    <button [attr.aria-label]="t().leave" (click)="leave()">
+    <button [attr.aria-label]="t().leave" (click)="logout.showModal()">
       <fc-icon name="out" />
     </button>
   </div>
@@ -31,3 +31,17 @@
   <p role="alert">{{t().error}}</p>
   } }
 </aside>
+
+<dialog
+  #logout
+  aria-labelledby="logout-title"
+  aria-describedby="logout-description"
+>
+  <img src="flaming.svg" width="68" alt="" />
+  <h2 id="logout-title">{{t().leave}}</h2>
+  <p id="logout-description">{{t().confirm}}</p>
+  <form method="dialog">
+    <button autofocus>{{t().cancel}}</button>
+    <button class="accept" (click)="session.leave()">{{t().leave}}</button>
+  </form>
+</dialog>

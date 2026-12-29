@@ -1,14 +1,13 @@
-export const flow = {
-  start: ["who", "how"],
-  who: ["tech", "how", "start"],
-  how: ["features", "tech", "history", "start"],
-  features: ["how", "history", "start"],
-  tech: ["privacy", "history", "start"],
-  history: ["privacy", "start"],
-  privacy: ["tech", "start"],
-} as const;
-export type Topic = keyof typeof flow;
-type Copy = Record<Topic, [string, string]>;
+export const topics = [
+  "who",
+  "how",
+  "tech",
+  "history",
+  "features",
+  "privacy",
+] as const;
+export type Topic = (typeof topics)[number];
+type Copy = Record<Topic | "start", [string, string]>;
 export const copy: Record<"es" | "en", Copy> = {
   es: {
     start: [
@@ -25,19 +24,19 @@ export const copy: Record<"es" | "en", Copy> = {
     ],
     features: [
       "¿Qué puedo hacer en el chat?",
-      "Conversá en la sala, cambiá tu avatar y probá el tema oscuro. Desplazate hacia arriba para leer mensajes anteriores.",
+      "Probá cambiar tu avatar y mirá la otra pestaña. La sala escucha el perfil de cada autor por UID, así que hasta los mensajes anteriores muestran el cambio. Al subir en el chat se cargan páginas de 30 mensajes desde el último documento leído.",
     ],
     tech: [
-      "¿Qué tecnologías usás?",
-      "Angular muestra la conversación, Firebase Auth identifica cada sesión y Firestore sincroniza los mensajes. Esta versión usa emuladores locales.",
+      "¿Cómo llegan los mensajes en tiempo real?",
+      "Cada pestaña usa onSnapshot para escuchar los últimos 30 mensajes en Firestore. Cuando enviás uno, el SDK lo muestra como pendiente. Al confirmar la escritura, Firestore notifica a la otra pestaña. Angular actualiza la vista mediante signals, sin recargar ni consultar cada pocos segundos.",
     ],
     history: [
-      "¿Cómo se guardan los mensajes?",
-      "La sala muestra los últimos 30 mensajes y carga los anteriores al subir. Todos los participantes pueden leerlos. Mis respuestas se guardan en tu sesión mediante el tema elegido.",
+      "¿Dónde está la base de datos?",
+      "Las dos pestañas se conectan al mismo emulador de Firestore en tu equipo. Cada mensaje es un documento con texto, UID del autor y fecha del servidor. Recargar conserva los datos. Al detener el emulador se pierden, salvo que los exportes y vuelvas a importarlos.",
     ],
     privacy: [
       "¿Cómo se protege mi identidad?",
-      "Firebase asigna un identificador anónimo. Usá un alias y evitá datos privados. Al salir no podrás recuperar esta identidad.",
+      "Firebase Auth crea un UID anónimo por sesión. Las reglas de Firestore comprueban que coincida con el autor al enviar un mensaje. La sala es compartida, pero solo tu sesión puede leer tus preguntas a Flaming. Al salir perdés ese acceso.",
     ],
   },
   en: {
@@ -55,19 +54,19 @@ export const copy: Record<"es" | "en", Copy> = {
     ],
     features: [
       "What can I do here?",
-      "Chat, change your avatar and try dark mode. Scroll up to read earlier messages.",
+      "Change your avatar and watch the other tab. The room listens to each author’s profile by UID, so even older messages reflect the change. Scroll up to load 30 more messages using the oldest loaded document as a cursor.",
     ],
     tech: [
-      "Which technologies do you use?",
-      "Angular displays the conversation, Firebase Auth identifies sessions and Firestore syncs messages. This version uses local emulators.",
+      "How do messages arrive in real time?",
+      "Each tab uses onSnapshot to listen for the latest 30 Firestore messages. When you send one, the SDK shows it as pending. Once the write is confirmed, Firestore notifies the other tab. Angular signals update the view without reloading or polling.",
     ],
     history: [
-      "How are messages stored?",
-      "The room shows the latest 30 messages. Scroll up to load more. Everyone in the room can read them. Your guide choices are saved by topic for your session.",
+      "Where is the database?",
+      "Both tabs connect to the same Firestore emulator on your computer. Each message is a document with text, the author’s UID and a server timestamp. Reloading keeps the data. Stopping the emulator clears it unless you export and import it again.",
     ],
     privacy: [
       "How is my identity protected?",
-      "Firebase assigns an anonymous ID. Use a nickname and avoid private information. Signing out ends access to that identity.",
+      "Firebase Auth creates an anonymous UID for each session. Firestore rules check that it matches the author on each new message. The room is shared, but only your session can read your Flaming questions. Signing out ends that access.",
     ],
   },
 };

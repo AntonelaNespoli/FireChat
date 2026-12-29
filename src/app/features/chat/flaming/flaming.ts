@@ -11,7 +11,7 @@ import { Guide } from "../data-access/guide";
 import { Locale } from "../../../core/locale";
 import { Icon } from "../../../shared/ui/icon";
 import { Bubble } from "../bubble";
-import { copy, flow } from "./flow";
+import { copy, topics, type Topic } from "./flow";
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./flaming.css",
@@ -25,7 +25,22 @@ export class Flaming {
   ui = inject(Locale);
   t = this.ui.t;
   words = computed(() => copy[this.ui.lang()]);
-  options = computed(() => flow[this.guide.entries().at(-1)?.topic ?? "start"]);
+  options = computed(() => {
+    const slots: Topic[] = topics.slice(0, 2);
+    const remaining = topics.slice(2);
+    for (const topic of this.guide.entries()) {
+      const index = slots.indexOf(topic);
+      if (index < 0) {
+        const queued = remaining.indexOf(topic);
+        if (queued >= 0) remaining.splice(queued, 1);
+        continue;
+      }
+      const next = remaining.shift();
+      if (next) slots[index] = next;
+      else slots.splice(index, 1);
+    }
+    return slots;
+  });
   box = viewChild.required<ElementRef<HTMLElement>>("box");
   constructor() {
     effect(() => {
