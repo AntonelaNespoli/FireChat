@@ -26,6 +26,7 @@ Para una instalación nueva, cloná la rama de la demo.
 git clone --branch feat/angular-architecture https://github.com/AntonelaNespoli/FireChat.git
 cd FireChat
 npm ci
+npm ci --prefix functions
 ```
 
 Si ya tenés el repositorio, desde la carpeta del proyecto con tus cambios guardados ejecutá
@@ -35,19 +36,22 @@ git fetch origin
 git switch feat/angular-architecture
 git pull --ff-only
 npm ci
+npm ci --prefix functions
 ```
+
+El segundo comando de instalación prepara las funciones locales que gestionan invitaciones, membresías y cierre de sesión. Si ya tenías la demo abierta, reiniciá los emuladores después de instalar.
 
 ## Iniciar la demo
 
 Abrí dos terminales en la carpeta que contiene `package.json`. Mantené ambas abiertas durante la demo.
 
-**Terminal 1 · Firebase Auth y Firestore**
+**Terminal 1 · Firebase Auth, Firestore y Functions**
 
 ```sh
 npm run emulators
 ```
 
-La primera ejecución necesita internet para descargar Firebase CLI y el emulador de Firestore. Esperá a que aparezca `All emulators ready`.
+La primera ejecución necesita internet para descargar Firebase CLI y el emulador de Firestore. Esperá a que aparezca `All emulators ready` y verificá que se hayan cargado `manageRoom` y `cleanRoom`.
 
 **Terminal 2 · Angular**
 
@@ -66,12 +70,30 @@ npm start
 
 Todos los participantes de la sala general pueden consultar el historial. Usá solo datos ficticios.
 
+## Probar una sala privada
+
+1. Abrí FireChat en dos pestañas independientes. Escribí la dirección en cada una para evitar copiar la sesión. Entrá con dos alias ficticios.
+2. En la primera, elegí **Crear sala**, escribí un nombre y seleccioná un paisaje. Copiá el código de bienvenida. Podés volver a consultarlo desde **Invitar**.
+3. En la segunda, elegí **Unirme con código** y pegalo. Comprobá que ambas pestañas muestren dos miembros y un único aviso de ingreso. Quien entra puede leer el historial previo. Compartí el código en privado.
+4. Intercambiá mensajes y recargá una pestaña. El historial debe mantenerse sin duplicar el aviso de ingreso. Cambiar de conversación tampoco implica salir.
+5. Cerrá sesión como invitado. El creador debe ver el aviso de salida y conservar el historial. Cuando el último miembro abandona la sala se elimina y el código deja de funcionar.
+6. Repetí la prueba cerrando sesión como creador primero. La sala sigue abierta para el invitado, que puede abandonarla. Para probar el cierre inmediato, creá otra sala y elegí **Eliminar para todos** como creador.
+
+Cada sesión anónima tiene un UID. Cerrar sesión implica abandonar todas las salas privadas. Reutilizar el alias no recupera tu identidad ni tus permisos. Cerrar la pestaña puede hacerte perder la sesión sin registrar el abandono. Usá Cerrar sesión para salir de todas tus salas.
+
+En **Flaming** podés consultar cómo funcionan las invitaciones, los permisos, los avisos en tiempo real y el cierre de las salas.
+
+Para ver quién pertenece a la sala, tocá el contador del encabezado o elegí **Ver miembros**. Dejá el listado abierto y probá entrar o salir desde otra pestaña. El contador y los avatares deben actualizarse sin recargar. La lista incluye miembros desconectados.
+
+Los códigos tienen 12 caracteres y se pueden pegar con o sin guiones. Compartilos solo con personas de confianza. Quien reciba un código puede reenviarlo. La demo se ejecuta en la misma computadora y no ofrece cifrado de extremo a extremo.
+
 ## Solución de problemas
 
 | Síntoma | Qué revisar |
 | --- | --- |
 | La terminal no reconoce `java` | Reiniciá el editor y verificá que el directorio `bin` del JDK esté en el PATH. En Windows usá `where.exe java`. |
 | La bienvenida abre pero falla el ingreso | `npm start` solo inicia Angular. Comprobá en la primera terminal que Auth esté en `127.0.0.1:9099` y Firestore en `127.0.0.1:8181`. Cuando estén listos, recargá e ingresá de nuevo. |
+| No puedo crear salas, unirme o salir de la sesión | Ejecutá `npm ci --prefix functions` desde la raíz. Reiniciá `npm run emulators` y verificá Functions en `127.0.0.1:5001`. |
 | Puerto ocupado | Revisá si ya hay otra instancia en ejecución. Detené la instancia anterior con Ctrl+C antes de reiniciar. |
 | Ambas pestañas muestran el mismo perfil | Abrí una pestaña vacía e ingresá la URL manualmente. |
 
@@ -94,11 +116,14 @@ Esperá a que termine la exportación antes de cerrar la terminal. No compartas 
 ## Arquitectura
 
 - La raíz elige bienvenida o chat según la sesión. Las dos vistas comparten una sola URL.
-- El núcleo configura Auth y Firestore exclusivamente para el proyecto local demo-firechat, la sesión por pestaña y las preferencias de idioma y tema.
+- El núcleo configura Auth, Firestore y Functions exclusivamente para el proyecto local demo-firechat, la sesión por pestaña y las preferencias de idioma y tema.
 - La interfaz compartida contiene avatares, iconos y controles de preferencias. Las funcionalidades agrupan sus componentes standalone, estilos y textos tipados.
 - La sala combina una escucha de 30 mensajes y consultas paginadas por fecha e ID. La sala escucha cada perfil remoto por UID con onSnapshot. Al cambiar un avatar, se actualizan también los mensajes anteriores. Las escuchas se cancelan al destruir la sala.
 - Flaming ofrece respuestas predefinidas. Cada elección identifica una pregunta y su respuesta en ambos idiomas. La guía muestra dos opciones a la vez y reemplaza la elegida. Cada tema se guarda una vez por sesión. La vista omite repeticiones de las últimas 30 elecciones privadas de versiones anteriores.
-- Las reglas locales permiten un perfil propio, mensajes de autoría propia e interacciones privadas. No hay límites de frecuencia ni control de admisión para una exposición pública. No desplegar esta configuración.
+- Cada sala guarda los UID de sus miembros en un arreglo. Una consulta con `array-contains` alimenta la barra lateral y el contador. Este modelo está pensado para grupos pequeños. La sala general conserva su propia colección.
+- La función local `manageRoom` obtiene el UID de Auth y modifica las membresías mediante transacciones. Los avisos de entrada y salida se escriben junto con el cambio de membresía. Las reglas de Firestore verifican quién puede consultar el historial y rechazan avisos falsificados. El código se guarda por separado y solo el creador presente puede consultarlo.
+- Al cerrar una sala se retiran la invitación y el permiso de lectura en la misma transacción. Luego `cleanRoom` elimina los mensajes en segundo plano. Las subcolecciones de Firestore no desaparecen automáticamente al borrar el documento padre.
+- Se permiten 12 intentos de ingreso por UID por minuto. Esta medida no protege contra la creación de nuevas identidades anónimas. Los emuladores son para pruebas locales. No expongas los puertos ni despliegues esta configuración.
 
 ## Verificación
 
