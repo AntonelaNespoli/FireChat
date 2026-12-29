@@ -1,0 +1,39 @@
+.link {
+  color: var(--accent);
+  padding: 11px 29px;
+  font-size: 14px;
+  font-weight: 600;
+}
+label {
+  display: block;
+  background: none;
+  font-weight: 600;
+  color: inherit;
+  padding: 0;
+}
+input {
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--tint);
+  margin: 9px 0 18px;
+}
+input:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.scenes {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 14px 0 24px;
+}
+.scenes button {
+  border-radius: 50%;
+  padding: 3px;
+}
+.scenes img {
+  width: min(10vw, 48px);
+}
+[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+}

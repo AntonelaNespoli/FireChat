@@ -1,0 +1,77 @@
+.tools {
+  gap: 9px;
+}
+.tools button {
+  background: var(--tint);
+  font-size: 13px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--soft);
+  padding: 0 11px;
+  gap: 7px;
+}
+@media (max-width: 760px) {
+  .tools {
+    gap: 4px;
+  }
+}
+
+.languages {
+  --size: 40px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, var(--size));
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px #9274f32b;
+}
+.languages::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: var(--size);
+  border-radius: inherit;
+  background: linear-gradient(135deg, #795bea, #5636c3);
+  box-shadow: inset 0 1px #ffffff38, 0 2px 6px #42239742;
+  transition: transform 320ms cubic-bezier(.22, 1.3, .4, 1), scale 140ms ease;
+}
+.languages:has([lang="en"][aria-pressed="true"])::before {
+  transform: translateX(100%);
+}
+.languages button {
+  position: relative;
+  height: calc(var(--size) - 6px);
+  padding: 0;
+  background: transparent;
+  border-radius: inherit;
+  font-weight: 600;
+  transition: color 180ms ease, scale 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tools button:enabled:hover {
+  text-decoration: none;
+  filter: none;
+  color: var(--ink);
+}
+.tools .languages button[aria-pressed="true"] {
+  color: white;
+}
+.languages button:focus-visible {
+  outline-offset: 0;
+}
+.languages:has(button:active)::before,
+.languages button:active {
+  scale: .9;
+}
+@media (max-width: 760px) {
+  .languages {
+    --size: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .languages::before,
+  .languages button {
+    transition: none;
+  }
+}

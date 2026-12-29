@@ -1,0 +1,95 @@
+@if(current();as r){
+<header>
+  <button class="back" (click)="back.emit()" [attr.aria-label]="t().close">
+    <fc-icon name="back" />
+  </button>
+  <img class="scene" [src]="'rooms/'+r.avatar+'.svg'" alt="" />
+  <div class="title">
+    <b>{{r.name}}</b>
+    <button class="count" aria-haspopup="dialog" (click)="open('members')">
+      {{t().private}} · {{r.members.length}}
+      {{r.members.length===1?t().one:t().many}} ›
+    </button>
+  </div>
+  @if(owner()){<button class="invite" (click)="open('inviteTitle')">
+    ＋ {{t().invite}}</button
+  >}
+  <button [attr.aria-label]="t().options" (click)="open('options')">•••</button>
+</header>
+<fc-messages>
+  @if(owner()){
+  <div class="welcome">
+    <img class="scene" [src]="'rooms/'+r.avatar+'.svg'" alt="" />
+    <h2>{{t().ready}}</h2>
+    <p>{{t().alone}}</p>
+    <ng-container [ngTemplateOutlet]="ticket" />
+  </div>
+  }
+</fc-messages>
+@if(r.members.length===1&&feed.messages().length){
+<div class="alone">
+  {{t().last}} @if(owner()){<button (click)="open('inviteTitle')">
+    {{t().invite}}</button
+  >}@else{ {{t().lastWarning}}}
+</div>
+}
+<fc-composer />
+<ng-template #ticket>
+  @if(codeError()){
+  <p role="alert">{{t().error}}</p>
+  } @else {
+  <div class="ticket">
+    <div>{{t().code}}<code>{{code()}}</code></div>
+    <button
+      class="primary"
+      aria-live="polite"
+      [disabled]="!code()"
+      (click)="copy()"
+    >
+      {{t()[copyState()]}}
+    </button>
+  </div>
+  <p>{{t().instructions}}</p>
+  <p>{{t().privateCode}}</p>
+  }
+</ng-template>
+<dialog #modal aria-labelledby="room-title">
+  <div class="top">
+    <h2 id="room-title">{{t()[panel()]}}</h2>
+    <button (click)="modal.close()" [attr.aria-label]="t().close">✕</button>
+  </div>
+  <div class="subtitle">
+    <img [src]="'rooms/'+r.avatar+'.svg'" alt="" />{{r.name}}
+  </div>
+  @switch(panel()){ @case('members'){
+  <ul aria-live="polite">
+    @for(uid of r.members;track uid){
+    <li>
+      <fc-avatar [id]="feed.profile(uid)?.avatarId??0" /><b
+        >{{feed.profile(uid)?.username??'…'}}</b
+      >
+      @if(uid===rooms.uid){ ({{t().you}})
+      }@if(uid===r.owner){<small>{{t().creator}}</small>}
+    </li>
+    }
+  </ul>
+  <p>{{t().memberHelp}}</p>
+  @if(owner()){<button class="primary" (click)="open('inviteTitle')">
+    ＋ {{t().invite}}</button
+  >} } @case('options'){
+  <button class="action" (click)="open('members')">{{t().members}}</button>
+  <button class="action" (click)="open('abandon')">{{t().abandon}}</button>
+  @if(owner()){<button class="action danger" (click)="open('remove')">
+    {{t().remove}}</button
+  >} } @case('inviteTitle'){<ng-container [ngTemplateOutlet]="ticket" />}
+  @default{
+  <p>{{panel()==='remove'||r.members.length===1?t().erase:t().stay}}</p>
+  <button class="primary" [disabled]="rooms.busy()" (click)="exit()">
+    {{t()[panel()]}}
+  </button>
+  <button class="action" (click)="modal.close()">{{t().cancel}}</button>
+  } } @if(error()){
+  <p role="alert">{{t().error}}</p>
+  }
+</dialog>
+}

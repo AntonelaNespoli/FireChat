@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b39be9"/><stop offset=".58" stop-color="#ffb39e"/><stop offset="1" stop-color="#ffdc99"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffd49b"/><stop offset="1" stop-color="#987bdc"/></linearGradient>
+<path id="pine" d="M0 0l-9 25 5-3-11 21 8-4-14 24 12-6-18 31 25-8v14h4V80l25 8L9 57l12 6L7 39l8 4L4 22l5 3Z"/>
+<filter id="grain"><feTurbulence baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<rect width="640" height="310" fill="url(#sky)"/>
+<circle fill="#fff3c3" cx="383" cy="130" r="59"/>
+<path fill="#ffe4c2" d="M0 83h199L113 76 97 65 47 70 0 66M640 59H448l55-5 30-10 42 3 65-14M254 117h105l-66-5Z"/>
+<path fill="#a178c6" d="M0 133l110-57 107 75 53-34 80 54 44-22 22 10 91-68 133 58V220H0"/>
+<path fill="#7053a8" d="M0 96l95 55 87-74 79 77 37 6 58 39H0M640 76l-64 28-23-8-130 93-50 12h267"/>
+<path fill="#ffcfbf" d="M136 116l46-39 50 49-36-19 8 17-25-26-8 11-4-6Z"/>
+<path fill="#493684" d="M0 122l88 28 74 29 78 4 63 27H0M640 109l-98 49-90 22-43 30h231"/>
+<rect y="201" width="640" height="109" fill="url(#lake)"/>
+<path stroke="#ffecb6" stroke-width="4" d="M318 206h114m-86 8h64m-50 9h59m-92 9h65m-33 13h39m-102 13h85m-28 11h49"/>
+<path stroke="#9772bb" stroke-width="3" d="M151 214h121m-5 29h41m133-20h94m-111 37h49m-268 6h68"/>
+<g fill="#292052"><path d="M0 148l130 56 89 15L0 232M640 173l-110 43-60 8 170 22M0 216l143 47 83 9 96 38H0M640 202l-101 56-131 52h232"/>
+<use href="#pine" transform="translate(53 65) scale(2.5)"/><use href="#pine" transform="translate(137 147) scale(1.45)"/><use href="#pine" x="181" y="182"/><use href="#pine" transform="translate(606 36) scale(2.9)"/><use href="#pine" transform="translate(535 121) scale(1.75)"/><use href="#pine" x="485" y="197"/>
+</g><path fill="none" stroke="#50396a" stroke-width="3" d="M241 59q9 0 14 7 4-8 13-9m12-16q6 0 10 5 2-5 8-6"/>
+<rect width="640" height="310" filter="url(#grain)" opacity=".12"/></svg>

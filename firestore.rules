@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function guest() {
+   return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+  }
+  function bounded() {
+   return request.query.limit <= 30;
+  }
+  function validAvatar() {
+   return request.resource.data.avatarId is int && request.resource.data.avatarId >= 0 && request.resource.data.avatarId < 8;
+  }
+  match /users/{uid} {
+   function owner() { return guest() && uid == request.auth.uid; }
+   allow get: if guest();
+   allow create: if owner() && validAvatar()
+    && request.resource.data.keys().hasOnly(['username','avatarId','createdAt'])
+    && request.resource.data.username is string
+    && request.resource.data.username.size() <= 24
+    && request.resource.data.username.matches('.*\\S.*')
+    && request.resource.data.createdAt == request.time;
+   allow update: if owner() && validAvatar()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarId']);
+   match /botInteractions/{id} {
+    allow list: if owner() && bounded();
+    allow create: if owner() && request.resource.data.keys().hasOnly(['topic','createdAt'])
+     && request.resource.data.topic in ['who','how','features','tech','history','privacy','start','rooms','access','members','events','leaving']
+     && request.resource.data.createdAt == request.time;
+   }
+  }
+  function validMessage(){
+   return request.resource.data.keys().hasOnly(['senderId','text','createdAt'])
+    && request.resource.data.senderId == request.auth.uid
+    && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.text is string && request.resource.data.text.size() <= 500
+    && request.resource.data.text.matches('(?s).*\\S.*');
+  }
+  match /messages/{id} {
+   allow list: if guest() && bounded();
+   allow create: if guest() && validMessage();
+  }
+  function roomData(id){
+   return get(/databases/$(database)/documents/rooms/$(id)).data;
+  }
+  match /roomSecrets/{id} {
+   allow get: if guest() && roomData(id).owner == request.auth.uid && request.auth.uid in roomData(id).members;
+  }
+  match /rooms/{id} {
+   allow read: if guest() && request.auth.uid in resource.data.members;
+   match /messages/{mid} {
+    function member(){return guest() && request.auth.uid in roomData(id).members;}
+    allow list: if member() && bounded();
+    allow create: if member() && validMessage();
+   }
+  }
+ }
+}

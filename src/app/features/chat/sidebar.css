@@ -1,0 +1,136 @@
+aside {
+  width: 30%;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+h4 {
+  font-size: 11px;
+  color: var(--soft);
+  letter-spacing: 1.45px;
+  margin: 32px 30px 14px;
+}
+.item {
+  margin: 2px 14px;
+  padding: 15px;
+  border-radius: 16px;
+  gap: 14px;
+}
+.land {
+  background:
+    linear-gradient(var(--paper), transparent 75%),
+    url("/sur.svg") center/cover;
+  height: 156px;
+  margin-top: auto;
+  opacity: 0.78;
+}
+.profile {
+  margin: 0;
+  padding: 22px 26px;
+}
+aside {
+  min-width: 264px;
+  overflow: auto;
+}
+.item {
+  justify-content: flex-start;
+  text-align: left;
+}
+.item span {
+  overflow-wrap: anywhere;
+}
+.item i {
+  flex: none;
+}
+.profile {
+  justify-content: space-between;
+}
+.profile button {
+  text-align: left;
+  min-width: 0;
+}
+.profile button:last-child {
+  flex: none;
+  padding: 9px;
+}
+.caption {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  margin-top: 5px;
+}
+h4 {
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .land {
+    background-size: cover;
+  }
+}
+.active {
+  background: var(--sel);
+}
+@media (max-width: 760px) {
+  aside {
+    width: 100%;
+  }
+}
+dialog {
+  width: min(400px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 16px 64px #10102040;
+}
+dialog::backdrop {
+  background: #090818aa;
+  backdrop-filter: blur(4px);
+}
+dialog h2 {
+  margin: 8px 0;
+  font-size: 21px;
+}
+dialog p {
+  line-height: 1.55;
+  color: var(--soft);
+  font-size: 15px;
+  margin: 0 0 24px;
+}
+dialog form {
+  display: flex;
+  gap: 12px;
+}
+dialog button {
+  flex: 1;
+  border-radius: 12px;
+  padding: 13px 6px;
+  background: var(--tint);
+  font-weight: 600;
+  font-size: 14px;
+}
+dialog .accept {
+  background: #6546d6;
+  color: white;
+}
+.scene {
+  width: 46px;
+  border-radius: 50%;
+}
+.land {
+  min-height: 25px;
+}
+aside > button {
+  flex-shrink: 0;
+}
+aside h4 {
+  margin-block: 18px 8px;
+}
+.profile {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
