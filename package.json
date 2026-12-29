@@ -2,6 +2,7 @@
   "name": "firechat",
   "private": true,
   "scripts": {
+    "postinstall": "npm ci --prefix functions",
     "start": "ng serve",
     "build": "ng build",
     "test": "node --test --test-concurrency=1 tests/*.mjs",

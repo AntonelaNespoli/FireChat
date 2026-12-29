@@ -26,7 +26,6 @@ Para una instalación nueva, cloná la rama de la demo.
 git clone --branch feat/angular-architecture https://github.com/AntonelaNespoli/FireChat.git
 cd FireChat
 npm ci
-npm ci --prefix functions
 ```
 
 Si ya tenés el repositorio, desde la carpeta del proyecto con tus cambios guardados ejecutá
@@ -36,10 +35,9 @@ git fetch origin
 git switch feat/angular-architecture
 git pull --ff-only
 npm ci
-npm ci --prefix functions
 ```
 
-El segundo comando de instalación prepara las funciones locales que gestionan invitaciones, membresías y cierre de sesión. Si ya tenías la demo abierta, reiniciá los emuladores después de instalar.
+Desde la raíz, `npm ci` instala Angular y ejecuta automáticamente `postinstall` para instalar las dependencias de Firebase Functions. Cada proyecto conserva su propio `package-lock.json`. Si ya tenías la demo abierta, detené Angular y los emuladores antes de reinstalar.
 
 ## Iniciar la demo
 
@@ -93,7 +91,7 @@ Los códigos tienen 12 caracteres y se pueden pegar con o sin guiones. Compartil
 | --- | --- |
 | La terminal no reconoce `java` | Reiniciá el editor y verificá que el directorio `bin` del JDK esté en el PATH. En Windows usá `where.exe java`. |
 | La bienvenida abre pero falla el ingreso | `npm start` solo inicia Angular. Comprobá en la primera terminal que Auth esté en `127.0.0.1:9099` y Firestore en `127.0.0.1:8181`. Cuando estén listos, recargá e ingresá de nuevo. |
-| No puedo crear salas, unirme o salir de la sesión | Ejecutá `npm ci --prefix functions` desde la raíz. Reiniciá `npm run emulators` y verificá Functions en `127.0.0.1:5001`. |
+| `manageRoom` devuelve 404 o falta `firebase-admin/app` | Detené los emuladores y ejecutá `npm ci` en la raíz. Si tu entorno desactiva los scripts de instalación, ejecutá también `npm ci --prefix functions`. Reiniciá `npm run emulators` y comprobá que aparezcan `manageRoom` y `cleanRoom` en el registro de Functions (puerto 5001). |
 | Puerto ocupado | Revisá si ya hay otra instancia en ejecución. Detené la instancia anterior con Ctrl+C antes de reiniciar. |
 | Ambas pestañas muestran el mismo perfil | Abrí una pestaña vacía e ingresá la URL manualmente. |
 
