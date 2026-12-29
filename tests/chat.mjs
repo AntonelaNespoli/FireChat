@@ -125,3 +125,56 @@ test("Language choice is explicit and local connection errors are actionable", a
   await expect(page.getByRole("alert")).toContainText("npm run emulators");
   await expect(page.getByRole("textbox")).toHaveValue("Luna");
 });
+
+test("Private room invitations, live roster, messages and deletion", async (t) => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  t.after(() => browser.close());
+  const ctx = await browser.newContext();
+  const a = await ctx.newPage(),
+    b = await ctx.newPage();
+  const errors = [];
+  for (const p of [a, b]) {
+    p.setDefaultTimeout(6000);
+    p.on("pageerror", (error) => errors.push(error.message));
+  }
+  await Promise.all([enter(a, "Luna"), enter(b, "Vera")]);
+  await name(a, /Crear sala/).click();
+  await a.getByLabel("Nombre de la sala").fill("Club de medianoche");
+  await name(a, "Océano").click();
+  await a.locator("dialog[open] .primary").click();
+  const code = await a.locator(".welcome code").innerText();
+  if (process.env.SHOTS) await a.screenshot({ path: "/tmp/wroom.png" });
+  await a.locator(".count").click();
+  const roster = a.getByRole("dialog");
+  await expect(roster.getByRole("listitem")).toHaveCount(1);
+  await name(b, /Unirme con código/).click();
+  await b.getByLabel("Código de invitación").fill(code);
+  await b.locator("dialog[open] .primary").click();
+  await expect(roster.getByRole("listitem")).toHaveCount(2);
+  if (process.env.SHOTS) await a.screenshot({ path: "/tmp/lroom.png" });
+  await a.keyboard.press("Escape");
+  await expect(a.locator(".event")).toHaveText(/Vera se unió/);
+  await expect(b.locator("fc-private-chat .count")).toBeVisible();
+  await expect(b.locator("fc-private-chat code")).toHaveCount(0);
+  const editor = b.locator("fc-private-chat input");
+  await editor.fill("Hola equipo");
+  await editor.press("Enter");
+  await expect(a.locator("fc-private-chat .bubble")).toContainText(
+    "Hola equipo",
+  );
+  await b.reload();
+  await name(b, /Club de medianoche/).click();
+  await expect(b.locator(".event")).toHaveCount(1);
+  await b.setViewportSize({ width: 375, height: 812 });
+  await b.locator(".count").click();
+  if (process.env.SHOTS) await b.screenshot({ path: "/tmp/mroom.png" });
+  await expect(b.getByRole("dialog").locator("li")).toHaveCount(2);
+  await name(a, "Opciones de sala").click();
+  await name(a, "Eliminar para todos").click();
+  await a.locator("dialog[open] .primary").click();
+  await expect(b.locator("fc-private-chat")).toHaveCount(0);
+  await expect(b.getByText(/Ya no tenés acceso/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
