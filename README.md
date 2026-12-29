@@ -2,28 +2,94 @@
 
 Chat en tiempo real para probar en dos pestañas independientes. Las sesiones anónimas y los mensajes usan emuladores de Firebase en la misma computadora. No requiere una cuenta de Google ni credenciales de producción.
 
-## Inicio local
+## Instalación
 
-Requisitos recomendados: Node.js 22.22 o 24, npm y JDK 21 con Java disponible desde la terminal. La primera ejecución descarga Firebase CLI y el emulador de Firestore. En Windows, ejecutá los comandos desde PowerShell en la carpeta del proyecto.
+Usá Git, Node.js 22.22 con npm y JDK 21. Angular CLI se instala con el proyecto. Java ejecuta el emulador local de Firestore. No hace falta instalar Firebase CLI globalmente, importar un bundle ni configurar Firebase en la nube.
 
-Primera terminal:
+En Windows, si falta Java, ejecutá en PowerShell
+
+```powershell
+winget install --id EclipseAdoptium.Temurin.21.JDK -e
+```
+
+Cerrá y volvé a abrir la terminal y el editor para actualizar el PATH. En macOS o Linux podés instalar [Temurin 21](https://adoptium.net/temurin/releases/?version=21). Verificá las versiones antes de continuar.
 
 ```sh
 node -v
+npm -v
 java -version
+```
+
+Para una instalación nueva, cloná la rama de la demo.
+
+```sh
+git clone --branch feat/angular-architecture https://github.com/AntonelaNespoli/FireChat.git
+cd FireChat
 npm ci
+```
+
+Si ya tenés el repositorio, desde la carpeta del proyecto con tus cambios guardados ejecutá
+
+```sh
+git fetch origin
+git switch feat/angular-architecture
+git pull --ff-only
+npm ci
+```
+
+## Iniciar la demo
+
+Abrí dos terminales en la carpeta que contiene `package.json`. Mantené ambas abiertas durante la demo.
+
+**Terminal 1 · Firebase Auth y Firestore**
+
+```sh
 npm run emulators
 ```
 
-Cuando Auth y Firestore estén listos en 127.0.0.1 (puertos 9099 y 8181), abrí otra terminal en la misma carpeta:
+La primera ejecución necesita internet para descargar Firebase CLI y el emulador de Firestore. Esperá a que aparezca `All emulators ready`.
+
+**Terminal 2 · Angular**
 
 ```sh
 npm start
 ```
 
-Abrí http://localhost:4200 en dos pestañas nuevas, escribiendo la dirección en cada una. Una pestaña duplicada puede copiar la sesión. Usá alias distintos, enviá mensajes y recargá. Al salir, el perfil anónimo no se recupera por alias. Usá datos ficticios. Todas las personas en la sala pueden consultar mensajes anteriores.
+## Probar el chat en dos pestañas
 
-Los mensajes sobreviven a una recarga. Para conservar datos locales al detener los emuladores con Ctrl+C, iniciá la primera sesión con `npm run emulators -- --export-on-exit=.emulator-data`. En las siguientes usá `npm run emulators -- --import=.emulator-data --export-on-exit=.emulator-data`. No compartas las exportaciones.
+1. Abrí [localhost:4200](http://localhost:4200) e ingresá con un alias ficticio y un avatar.
+2. Abrí una pestaña nueva y escribí la misma dirección a mano. Ingresá con otro alias. Duplicar una pestaña puede copiar la sesión.
+3. En la sala general enviá un mensaje y respondé desde la otra pestaña. Ambos mensajes deben aparecer en tiempo real, sin recargar.
+4. Recargá una pestaña para comprobar que conserva la sesión y los mensajes. Si hay más de 30 mensajes, desplazate hacia arriba para cargar los anteriores.
+5. Abrí Flaming y elegí una pregunta. La respuesta predefinida solo aparece en esa conversación. Probá también el selector ES/EN y el cambio de tema.
+6. Cerrá sesión en una pestaña. La otra debe seguir conectada. El alias no permite recuperar una sesión cerrada.
+
+Todos los participantes de la sala general pueden consultar el historial. Usá solo datos ficticios.
+
+## Solución de problemas
+
+| Síntoma | Qué revisar |
+| --- | --- |
+| La terminal no reconoce `java` | Reiniciá el editor y verificá que el directorio `bin` del JDK esté en el PATH. En Windows usá `where.exe java`. |
+| La bienvenida abre pero falla el ingreso | `npm start` solo inicia Angular. Comprobá en la primera terminal que Auth esté en `127.0.0.1:9099` y Firestore en `127.0.0.1:8181`. Cuando estén listos, recargá e ingresá de nuevo. |
+| Puerto ocupado | Revisá si ya hay otra instancia en ejecución. Detené la instancia anterior con Ctrl+C antes de reiniciar. |
+| Ambas pestañas muestran el mismo perfil | Abrí una pestaña vacía e ingresá la URL manualmente. |
+
+## Detener la demo y conservar datos
+
+Detené cada proceso con Ctrl+C. Por defecto los datos se pierden al detener los emuladores. Para conservarlos, reemplazá el comando de la terminal 1 desde el primer inicio por
+
+```sh
+npm run emulators -- --export-on-exit=.emulator-data
+```
+
+Después de la primera exportación, usá
+
+```sh
+npm run emulators -- --import=.emulator-data --export-on-exit=.emulator-data
+```
+
+Esperá a que termine la exportación antes de cerrar la terminal. No compartas las exportaciones.
 
 ## Arquitectura
 
