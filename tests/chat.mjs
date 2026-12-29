@@ -145,7 +145,9 @@ test("Private room invitations, live roster, messages and deletion", async (t) =
   await a.getByLabel("Nombre de la sala").fill("Club de medianoche");
   await name(a, "Océano").click();
   await a.locator("dialog[open] .primary").click();
-  const code = await a.locator(".welcome code").innerText();
+  const ticket = a.locator(".welcome code");
+  await expect(ticket).toHaveText(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){2}$/);
+  const code = await ticket.innerText();
   if (process.env.SHOTS) await a.screenshot({ path: "/tmp/wroom.png" });
   await a.locator(".count").click();
   const roster = a.getByRole("dialog");
@@ -168,6 +170,17 @@ test("Private room invitations, live roster, messages and deletion", async (t) =
   await b.reload();
   await name(b, /Club de medianoche/).click();
   await expect(b.locator(".event")).toHaveCount(1);
+  await name(b, "Opciones de sala").click();
+  await name(b, "Abandonar sala").click();
+  await b.locator("dialog[open] .primary").click();
+  await expect(a.locator(".event").last()).toContainText("Vera abandonó");
+  await expect(b.locator("fc-private-chat")).toHaveCount(0);
+  await name(b, /Unirme con código/).click();
+  await b.getByLabel("Código de invitación").fill(code);
+  await b.locator("dialog[open] .primary").click();
+  await expect(b.locator("fc-private-chat .bubble")).toContainText(
+    "Hola equipo",
+  );
   await b.setViewportSize({ width: 375, height: 812 });
   await b.locator(".count").click();
   if (process.env.SHOTS) await b.screenshot({ path: "/tmp/mroom.png" });
