@@ -75,7 +75,7 @@ test("Independent sessions, live replies, refresh, private guide and sign-out", 
   await expect(name(a, "How does this work?")).toHaveCount(0);
   const choices = a.locator(".choices button");
   await expect(choices.first()).toHaveText("Who are you?");
-  for (let i = 5; i > 0; i--) {
+  for (let i = 10; i > 0; i--) {
     const button = choices.first();
     await expect(button).toBeEnabled();
     const question = await button.innerText();
@@ -83,7 +83,8 @@ test("Independent sessions, live replies, refresh, private guide and sign-out", 
     await expect(choices.filter({ hasText: question })).toHaveCount(0);
   }
   await expect(a.getByText(/Guide complete/)).toBeVisible();
-  await expect(a.locator("fc-flaming .mine")).toHaveCount(6);
+  await expect(a.locator("fc-flaming .mine")).toHaveCount(11);
+  await expect(a.getByText("Who is in my room?")).toBeVisible();
   await expect(a.getByText(/onSnapshot/)).toBeVisible();
   await name(a, "Sign out").click();
   const modal = a.getByRole("dialog");

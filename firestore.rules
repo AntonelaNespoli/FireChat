@@ -24,7 +24,7 @@ service cloud.firestore {
    match /botInteractions/{id} {
     allow list: if owner() && bounded();
     allow create: if owner() && request.resource.data.keys().hasOnly(['topic','createdAt'])
-     && request.resource.data.topic in ['who','how','features','tech','history','privacy','start']
+     && request.resource.data.topic in ['who','how','features','tech','history','privacy','start','rooms','access','members','events','leaving']
      && request.resource.data.createdAt == request.time;
    }
   }
