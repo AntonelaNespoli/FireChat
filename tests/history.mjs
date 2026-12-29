@@ -16,7 +16,7 @@ import {
   limit,
 } from "firebase/firestore";
 
-test("Emulator rules and stable pagination for simultaneous messages", async (t) => {
+test("Pagination and unread counts across multiple Firestore windows", async (t) => {
   const app = initializeApp({
     projectId: "demo-firechat",
     apiKey: "demo-firechat",
@@ -49,15 +49,18 @@ test("Emulator rules and stable pagination for simultaneous messages", async (t)
   await expect(
     getDocs(query(collection(db, "users/other/botInteractions"), limit(30))),
   ).rejects.toMatchObject({ code: "permission-denied" });
-  const batch = writeBatch(db);
+  async function publishBatch(marker) {
+    const batch = writeBatch(db);
+    for (let i = 0; i < 65; i++)
+      batch.set(doc(ref), {
+        senderId: user.uid,
+        text: marker + i,
+        createdAt: serverTimestamp(),
+      });
+    await batch.commit();
+  }
   const marker = "page-" + Date.now() + "-";
-  for (let i = 0; i < 65; i++)
-    batch.set(doc(ref), {
-      senderId: user.uid,
-      text: marker + i,
-      createdAt: serverTimestamp(),
-    });
-  await batch.commit();
+  await publishBatch(marker);
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
   });
@@ -74,4 +77,31 @@ test("Emulator rules and stable pagination for simultaneous messages", async (t)
   await page.getByText("Cargar anteriores").click();
   await expect(rows).toHaveCount(65);
   expect(new Set(await rows.allTextContents()).size).toBe(65);
+
+  await page.getByRole("button", { name: /Flaming/ }).click();
+  // A duplicate tab inherits the same session. Its messages must not increment the badge.
+  const popup = page.waitForEvent("popup");
+  await page.evaluate(() => {
+    window.open(location.href);
+  });
+  const sameUser = await popup;
+  const editor = sameUser.locator("fc-composer input");
+  const own = "own-" + Date.now();
+  await editor.fill(own, { timeout: 8000 });
+  await sameUser.getByRole("button", { name: "Enviar" }).click();
+  await expect(
+    page.locator("fc-messages .mine").filter({ hasText: own }),
+  ).toHaveCount(1);
+  await sameUser.close();
+  // One atomic write moves the entire live window past the last known message.
+  const incoming = "incoming-" + Date.now() + "-";
+  await publishBatch(incoming);
+  const general = page.getByRole("button", { name: /Sala general/ });
+  await expect(general.locator("em")).toHaveText("65");
+  await general.click();
+  await page.getByRole("button", { name: "Mensajes nuevos" }).click();
+  await expect(general.locator("em")).toHaveCount(0);
+  await expect(
+    page.locator("fc-bubble").filter({ hasText: incoming }),
+  ).toHaveCount(65);
 });

@@ -88,18 +88,19 @@ export class Room {
           .then(async () => {
             const previous = this.documents();
             let batch = snap.docs;
+            const received = [...batch];
             // Fill the gap if the listener resumed beyond the last known window.
             while (
               previous.size &&
               batch.length === pageSize &&
               !batch.some((d) => previous.has(d.id))
             ) {
-              this.merge(batch);
               batch = (
                 await getDocsFromServer(
                   query(this.latest, startAfter(batch.at(-1)!)),
                 )
               ).docs;
+              received.push(...batch);
             }
             if (
               !this.oldest &&
@@ -113,13 +114,13 @@ export class Room {
               this.unread.update(
                 (n) =>
                   n +
-                  snap.docs.filter(
+                  received.filter(
                     (d) =>
                       !previous.has(d.id) &&
                       d.get("senderId") !== this.session.current()?.uid,
                   ).length,
               );
-            this.merge(batch);
+            this.merge(received);
             this.loading.set(false);
           })
           .catch(() => this.failed.set(true));
