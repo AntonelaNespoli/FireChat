@@ -20,10 +20,10 @@ npm -v
 java -version
 ```
 
-Para una instalación nueva, cloná la rama de la demo.
+Para una instalación nueva, cloná el repositorio. Git selecciona `master` de forma predeterminada.
 
 ```sh
-git clone --branch feat/angular-architecture https://github.com/AntonelaNespoli/FireChat.git
+git clone https://github.com/AntonelaNespoli/FireChat.git
 cd FireChat
 npm ci
 ```
@@ -32,7 +32,7 @@ Si ya tenés el repositorio, desde la carpeta del proyecto con tus cambios guard
 
 ```sh
 git fetch origin
-git switch feat/angular-architecture
+git switch master
 git pull --ff-only
 npm ci
 ```
