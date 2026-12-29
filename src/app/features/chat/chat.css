@@ -30,3 +30,9 @@ fc-flaming {
     padding: 6px;
   }
 }
+.removed {
+  background: var(--sel);
+  color: var(--accent);
+  font-size: 13px;
+  padding: 8px;
+}

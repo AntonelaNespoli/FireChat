@@ -115,3 +115,22 @@ dialog .accept {
   background: #6546d6;
   color: white;
 }
+.scene {
+  width: 46px;
+  border-radius: 50%;
+}
+.land {
+  min-height: 25px;
+}
+aside > button {
+  flex-shrink: 0;
+}
+aside h4 {
+  margin-block: 18px 8px;
+}
+.profile {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}

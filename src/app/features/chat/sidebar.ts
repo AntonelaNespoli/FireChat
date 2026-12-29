@@ -1,3 +1,6 @@
+import { RoomPicker } from "./rooms/room-picker";
+import { PrivateRooms } from "./data-access/private-rooms";
+import { roomLabels } from "./rooms/labels";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,10 +16,20 @@ import { Icon } from "../../shared/ui/icon";
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./sidebar.css",
   selector: "fc-sidebar",
-  imports: [Icon, Avatar],
+  imports: [RoomPicker, Icon, Avatar],
   templateUrl: "./sidebar.html",
 })
 export class Sidebar {
+  rooms = inject(PrivateRooms);
+  labels = roomLabels();
+  openRoom = output<string>();
+  async signOut() {
+    try {
+      await this.rooms.run({ action: "logout" });
+    } catch {
+      /* Keep the dialog open for retry. */
+    }
+  }
   session = inject(Session);
   t = inject(Locale).t;
   bot = input.required<boolean>();

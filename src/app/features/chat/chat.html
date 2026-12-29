@@ -1,7 +1,21 @@
 <main [class.menu]="menu()">
-  <fc-sidebar [bot]="bot()" [unread]="room.unread()" (select)="show($event)" />
+  <fc-sidebar
+    [bot]="bot()"
+    [unread]="room.unread()"
+    (openRoom)="show(false,false,$event)"
+    (select)="show($event)"
+  />
   <section>
-    <header>
+    @if(rooms.removed()){<button
+      class="removed"
+      role="status"
+      (click)="rooms.removed.set(false)"
+    >
+      {{labels().removed}} ✕</button
+    >} @for(current of rooms.active()?[rooms.active()!]:[];track current.id){
+    <fc-private-chat (back)="menu.set(true)" />
+    }
+    <header [hidden]="rooms.active()">
       <button
         class="back"
         (click)="show(bot(),true)"
@@ -17,7 +31,7 @@
       </div>
       <fc-preferences />
     </header>
-    <div class="conversation" [hidden]="bot()">
+    <div class="conversation" [hidden]="bot()||rooms.active()">
       <fc-messages /><fc-composer />
     </div>
     @if(bot()){<fc-flaming />}

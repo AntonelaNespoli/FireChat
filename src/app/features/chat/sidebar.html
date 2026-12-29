@@ -4,7 +4,11 @@
     ><small>Local</small>
   </header>
   <h4>{{t().chats}}</h4>
-  <button class="item" [class.active]="!bot()" (click)="select.emit(false)">
+  <button
+    class="item"
+    [class.active]="!bot()&&!rooms.active()"
+    (click)="select.emit(false)"
+  >
     <i><fc-icon name="hash" [size]="25" /></i
     ><span
       ><b>{{t().general}}</b><span class="caption">{{t().shared}}</span></span
@@ -15,6 +19,22 @@
     <i class="bot"><img src="flaming.svg" width="42" alt="" /></i
     ><span><b>Flaming</b><span class="caption">{{t().guide}}</span></span>
   </button>
+  <h4>{{t().privateRooms}}</h4>
+  @for(r of rooms.list();track r.id){
+  <button
+    class="item"
+    [class.active]="rooms.selected()===r.id"
+    (click)="openRoom.emit(r.id)"
+  >
+    <img class="scene" [src]="'rooms/'+r.avatar+'.svg'" alt="" /><span
+      ><b>{{r.name}}</b
+      ><span class="caption"
+        >{{r.owner===rooms.uid?labels().owned:labels().guest}}</span
+      ></span
+    >
+  </button>
+  }
+  <fc-room-picker (selected)="openRoom.emit($event)" />
   <div class="land"></div>
   @if(session.current();as user){
   <div class="item profile">
@@ -40,8 +60,22 @@
   <img src="flaming.svg" width="68" alt="" />
   <h2 id="logout-title">{{t().leave}}</h2>
   <p id="logout-description">{{t().confirm}}</p>
-  <form method="dialog">
-    <button autofocus>{{t().cancel}}</button>
-    <button class="accept" (click)="session.leave()">{{t().leave}}</button>
+  @if(rooms.list().length){
+  <p>{{labels().logout}} {{labels().closing}}: {{rooms.closing()}}</p>
+  } @if(rooms.failed()){
+  <p role="alert">{{labels().error}}</p>
+  }
+  <form (submit)="$event.preventDefault()">
+    <button
+      type="button"
+      [disabled]="rooms.busy()"
+      (click)="logout.close()"
+      autofocus
+    >
+      {{t().cancel}}
+    </button>
+    <button class="accept" [disabled]="rooms.busy()" (click)="signOut()">
+      {{t().leave}}
+    </button>
   </form>
 </dialog>
