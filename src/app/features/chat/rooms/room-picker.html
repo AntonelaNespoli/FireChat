@@ -3,7 +3,7 @@
 <dialog
   #modal
   aria-labelledby="picker-heading"
-  (cancel)="rooms.busy() && $event.preventDefault()"
+  (cancel)="!rooms.busy()"
 >
   <div class="top">
     <h2 id="picker-heading">{{creating()?t().createTitle:t().joinTitle}}</h2>

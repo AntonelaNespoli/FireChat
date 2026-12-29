@@ -57,7 +57,7 @@
 
 <dialog
   #logout
-  (cancel)="rooms.busy() && $event.preventDefault()"
+  (cancel)="!rooms.busy()"
   aria-labelledby="logout-title"
   aria-describedby="logout-description"
 >
