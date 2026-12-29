@@ -1,0 +1,67 @@
+<button class="link" (click)="open(true)">＋ {{t().create}}</button>
+<button class="link" (click)="open(false)">↗ {{t().join}}</button>
+<dialog
+  #modal
+  aria-labelledby="picker-heading"
+  (cancel)="rooms.busy() && $event.preventDefault()"
+>
+  <div class="top">
+    <h2 id="picker-heading">{{creating()?t().createTitle:t().joinTitle}}</h2>
+    <button
+      [disabled]="rooms.busy()"
+      [attr.aria-label]="t().close"
+      (click)="modal.close()"
+    >
+      ✕
+    </button>
+  </div>
+  <form (ngSubmit)="submit()">
+    @if(creating()){
+    <p>{{t().intro}}</p>
+    <label for="room-name">{{t().name}}</label>
+    <input
+      id="room-name"
+      name="name"
+      maxlength="32"
+      required
+      [(ngModel)]="name"
+      [placeholder]="t().example"
+      autocomplete="off"
+    />
+    <b>{{t().avatar}}</b>
+    <div class="scenes">
+      @for(scene of t().scenes;track $index){
+      <button
+        type="button"
+        [attr.aria-label]="scene"
+        [attr.aria-pressed]="avatar===$index"
+        (click)="avatar=$index"
+      >
+        <img [src]="'rooms/'+$index+'.svg'" alt="" />
+      </button>
+      }
+    </div>
+    <p>{{t().life}}</p>
+    }@else{
+    <p>{{t().joinInfo}}</p>
+    <label for="room-code">{{t().code}}</label>
+    <input
+      id="room-code"
+      name="code"
+      [(ngModel)]="code"
+      placeholder="XXXX-XXXX-XXXX"
+      maxlength="24"
+      required
+      autocomplete="off"
+    />
+    } @if(error()){
+    <p role="alert">{{error()}}</p>
+    }
+    <button
+      class="primary"
+      [disabled]="rooms.busy()||!(creating()?name:code).trim()"
+    >
+      {{creating()?t().create:t().enter}} →
+    </button>
+  </form>
+</dialog>
